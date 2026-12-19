@@ -73,6 +73,20 @@ label{font-size:14px;font-weight:650;display:block}
  </section>
  <p class="small">ZOOMING · Prototipo local. No ingreses datos de tarjetas ni información sensible.</p>
 </main>
+
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+
+<script>
+const SUPABASE_URL = 'https://emzjnqrgzobnnhwayfki.supabase.co';
+const SUPABASE_KEY = 'sb_publishable_6N8pfYFoIMZWdGI4eRAtBw_dDcn3DfA';
+
+const supabase = window.supabase.createClient(
+  SUPABASE_URL,
+  SUPABASE_KEY
+);
+
+const DB='zooming_local_v1';
+let data={events:[],photos:[]},selected='';
 <script>
 const DB='zooming_local_v1';let data={events:[],photos:[]},selected='';
 const $=id=>document.getElementById(id);
