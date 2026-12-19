@@ -115,8 +115,35 @@ function renderAdminPhotos(){
  const ev=data.events.find(e=>e.id===selected);$('fileLabel').classList.toggle('hidden',!ev);
  $('uploadHint').textContent=ev?'Evento seleccionado: '+ev.name+' · Elegí una o varias fotografías.':'Primero creá o seleccioná un evento.';
  $('adminPhotos').innerHTML='';if(ev)data.photos.filter(p=>p.event===ev.id).forEach(p=>$('adminPhotos').append(makePhoto(p)));
-}
-$('eventForm').addEventListener('submit',e=>{e.preventDefault();const ev={id:crypto.randomUUID?crypto.randomUUID():String(Date.now()),name:$('eventName').value.trim(),date:$('eventDate').value,price:Number($('eventPrice').value)};if(!ev.name||!ev.date||!Number.isFinite(ev.price)||ev.price<1)return;data.events.push(ev);selected=ev.id;save();$('eventForm').reset();$('eventPrice').value=2000;renderEvents();renderAdminPhotos();});
+}$('eventForm').addEventListener('submit',async e=>{
+ e.preventDefault();
+
+ const ev={
+  nombre:$('eventName').value.trim(),
+  fecha:$('eventDate').value,
+  precio_foto:Number($('eventPrice').value),
+  activo:true
+ };
+
+ if(!ev.name||!ev.fecha||!Number.isFinite(ev.precio_foto)||ev.precio_foto<1)return;
+
+ const {data: nuevo,error}=await supabase
+  .from('eventos')
+  .insert(ev)
+  .select()
+  .single();
+
+ if(error){
+  alert('Error al crear evento: '+error.message);
+  return;
+ }
+
+ alert('¡Evento guardado en Supabase!');
+
+ $('eventForm').reset();
+ $('eventPrice').value=2000;
+
+});
 $('photoFiles').addEventListener('change',async e=>{
  if(!selected)return;const files=[...e.target.files].filter(f=>f.type.startsWith('image/'));if(!files.length)return;
  for(const f of files){const url=await new Promise((resolve,reject)=>{const r=new FileReader();r.onload=()=>resolve(r.result);r.onerror=reject;r.readAsDataURL(f)});data.photos.push({id:String(Date.now())+Math.random(),event:selected,name:f.name,url});}
